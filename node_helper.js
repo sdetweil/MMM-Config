@@ -53,14 +53,21 @@ try {
 }
 
 // get the default modules list from the MM core
-let defaultModules = ''
+let defaultModules = []
 let default_path='/../default';
 try {
-  defaultModules = require("../../defaultmodules/defaultmodules.js");
+  const defaultModuleExport = require("../../defaultmodules/defaultmodules.mjs");
+  defaultModules = defaultModuleExport.default || defaultModuleExport;
   default_path = '/../../defaultmodules';
 }
 catch {
+  try {
+    defaultModules = require("../../defaultmodules/defaultmodules.js");
+    default_path = '/../../defaultmodules';
+  }
+  catch {
     defaultModules = require("../../modules/default/defaultmodules.js");
+  }
 }
 const module_jsonform_converter = "_converter.js"
 
@@ -101,7 +108,7 @@ module.exports = NodeHelper.create({
   config: {debug:false},
   module_scripts: {},
   imageurl: null,
-  
+
   requiresVersion: "2.36.0",
 
   buildQR_URI(){
@@ -112,8 +119,8 @@ module.exports = NodeHelper.create({
       // use the environment variable if set
       if(process.env.HOST_HOSTNAME)
          this.hostname=process.env.HOST_HOSTNAME;
-      else{ 
-	 try { 
+      else{
+	 try {
 	    if(fs.statSync('/.dockerenv'))
 	       this.hostname = process.env.HOST_IP;
 	 }
@@ -286,7 +293,7 @@ module.exports = NodeHelper.create({
       }
       res.send("0")
     })
-    
+
     this.expressApp.get("/modules/"+this.name+"/unbrowse", (req, res) => {
       // connect to the
       if(static_debug)
@@ -305,7 +312,7 @@ module.exports = NodeHelper.create({
         }
       }
       res.send("0")
-    });    
+    });
   },
   getIPAddress(){
     const nets = os.networkInterfaces();
@@ -352,7 +359,7 @@ module.exports = NodeHelper.create({
 				  if(fs.statSync('/.dockerenv'))
 				    in_docker_container = true
 				}
-				catch(error){}  
+				catch(error){}
 			  break;
 		  case "static":
           // setup the handler
@@ -442,7 +449,7 @@ module.exports = NodeHelper.create({
           if( m.config.ModuleSortOrder) {
             if (m.config.ModuleSortOrder)    // if it was specified
               sort = m.config.ModuleSortOrder // use it
-            }  
+            }
             if(m.config.debug){
               debug=m.config.debug
             }
@@ -689,7 +696,7 @@ module.exports = NodeHelper.create({
     var proplist = [];
     for (var propertyName in y) {
       if (
-        x !== null && 
+        x !== null &&
         typeof x[propertyName] === "object" &&
         typeof y[propertyName] === "object"
       ) {
@@ -1004,7 +1011,7 @@ module.exports = NodeHelper.create({
   //
   process_submit: async function (data, self, socket) {
 
- 
+
     // cleanup the arrays
 
 
@@ -1224,7 +1231,7 @@ module.exports = NodeHelper.create({
             if(static_debug)
               console.log("pair property value="+property[1])
             //if (!Number.isNaN(property[1])){
-            //  if(static_debug) 
+            //  if(static_debug)
             //    console.log("property="+property[1]+" is a number");
             //  property[1] = parseFloat(property[1]);
             //}
@@ -1492,7 +1499,7 @@ module.exports = NodeHelper.create({
           ++mm_index[module_name] >= data[module_name].length
         )
           break;
-        // increment the index count 
+        // increment the index count
         // mm_index[module_name]++
         // otherwise loop back to top
       } // end of while
@@ -1578,7 +1585,7 @@ module.exports = NodeHelper.create({
               // reset that variable to the spread operator variable
               c[v.path.slice(-1)]=[ "..."+v.variable ]
               if (static_debug) {
-                console.log(" path contents=" + JSON.stringify(c, null, 2))                
+                console.log(" path contents=" + JSON.stringify(c, null, 2))
                 console.log("final after substituted replaced=" + JSON.stringify(m, null, 2))
               }
             }

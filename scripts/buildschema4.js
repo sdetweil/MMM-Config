@@ -21,7 +21,7 @@ if(debug )
 if (process.argv.length > 3 && process.argv[3] === "saveform") {
   console.log("save form")
   save_jsonform_info = true;
-  if (process.argv.length > 4) { 
+  if (process.argv.length > 4) {
     if(debug ){
       console.log("setting saveform="+process.argv[4])
     }
@@ -141,7 +141,7 @@ const form_code_block = {
 };
 // turn off multi-instance
 let v4_active = false;
-// is there a list of modules that supports multi-instance 
+// is there a list of modules that supports multi-instance
 if (fs.existsSync(path.join(__dirname, "../modules_list.txt"))) {
   // turn on multi-instance
   v4_active = true;
@@ -177,7 +177,14 @@ if (!fs.existsSync(path.join(__dirname, default_modules_path,'clock'))) {
   default_modules_path="../../../defaultmodules"
 }
 
-const defaultModules = require(path.join(default_modules_path,"defaultmodules.js"));
+let defaultModules
+try {
+  const defaultModuleExport = require(path.join(default_modules_path,"defaultmodules.mjs"));
+  defaultModules = defaultModuleExport.default || defaultModuleExport;
+}
+catch {
+  defaultModules = require(path.join(default_modules_path,"defaultmodules.js"));
+}
 if (debug)
   console.log(
     "default modules list=" + JSON.stringify(defaultModules, null, 2)
@@ -456,7 +463,7 @@ Object.keys(defines.defined_config).forEach((module_definition) => {
   // if it exists
   let fn = check_for_module_file(module_name, 'schema');
   if (debug) console.log("looking for module's schema file=" + fn);
-  //if we found a module schema file 
+  //if we found a module schema file
   if (true && fn !== null && (save_module_form !=module_name)) {
     // set flag we found something
     moduleIndex[module_name] = 0;
@@ -538,7 +545,7 @@ Object.keys(defines.defined_config).forEach((module_definition) => {
       temp_value[module_name] = fixVariableNames(jsonform_info.value);
       temp_value[module_name] = process_config_values(temp_value[module_name])
       if(debug)
-        console.log("post processed config for module = "+module_name+"="+JSON.stringify(temp_value[module_name],null,2)) 
+        console.log("post processed config for module = "+module_name+"="+JSON.stringify(temp_value[module_name],null,2))
       let mform = clone(module_form_template);
       mform.title = module_name;
       mform.htmlClass += module_name
@@ -818,21 +825,21 @@ for (let m of defines.config.modules) {
         // set it
         tt.label = "instance " + (tt.index + 1);
       // add it to the arra for this module
-      if(debug) 
+      if(debug)
        console.log("adding module defaults to value, module="+m.module)
       //value[m.module].push(clone(tt));
       value[m.module].push(process_config_values(clone(tt)))
       if(debug)
         console.log("after push="+JSON.stringify(value[m.module],null,2))
       //value[m.module].pop()
-      //value[m.module].push(v)   
+      //value[m.module].push(v)
     }
     // set its singular value
     else {
-      if(debug) 
+      if(debug)
         console.log("setting module defaults to value, module="+m.module)
-      value[m.module] = process_config_values(clone(tt)) 
-    } 
+      value[m.module] = process_config_values(clone(tt))
+    }
   } else {
     // shouldn't be able to get here
     // as all modules installed  were processed
@@ -892,7 +899,7 @@ Object.keys(temp_value).forEach((unused_module) => {
   }
 });
 
-// if we have multiple instances of a module, 
+// if we have multiple instances of a module,
 // sort them in the array by instance number
 //
 Object.keys(value).forEach((item) => {
@@ -1009,7 +1016,7 @@ value["positions"] = positions;
 
 //
 // loop thru all the module values
-// find their array variables that might end up empty on form submit 
+// find their array variables that might end up empty on form submit
 // (cause the browser doesn't return empty arrays)
 // this could create entries in the object_form list processed next
 //
@@ -1713,11 +1720,11 @@ function mergeMissingConfigProperty(target, source) {
   // Loop through all keys in the source object
   for (const key in source) {
     if (source.hasOwnProperty(key)) {
-      
+
       // Case 1: Key doesn't exist in target at all -> copy it directly
       if (!(key in target)) {
         target[key] = source[key];
-      } 
+      }
     }
   }
   return target;
@@ -1730,7 +1737,13 @@ function copyConfig(defines, schema, form) {
   };
   schema["config"]["properties"] = {};
   // get the current MM runtime understanding of config variables
-  base_variables=require("../../../js/defaults.js")
+  try {
+    const baseVariablesExport = require("../../../js/defaults.mjs")
+    base_variables = baseVariablesExport.default || baseVariablesExport
+  }
+  catch {
+    base_variables = require("../../../js/defaults.js")
+  }
   // check if the actual config has more
   // this is defining the schema and form, not the actual data.
   base_variables = mergeMissingConfigProperty(base_variables, defines.config)
@@ -1749,7 +1762,7 @@ function copyConfig(defines, schema, form) {
     if (t === "object") {
       if(debug)
         console.log("checking type is array for "+setting+" "+Array.isArray(base_variables[setting])+'='+JSON.stringify(base_variables,null,2))
-    
+
       if (Array.isArray(base_variables[setting])) {
         if (setting === "logLevel") {
           t = "string";
@@ -1778,7 +1791,7 @@ function copyConfig(defines, schema, form) {
           }
           schema["config"]["properties"][setting] = {
             type: t,
-            title: setting,            
+            title: setting,
             items: { type: dtype }
           };
         }
@@ -1843,15 +1856,15 @@ function copyConfig(defines, schema, form) {
         case "cors":
           as = {
             type: "string",
-            title: setting,            
+            title: setting,
             enum: [ "disabled", "allowAll", "allowWhitelist"],
-          }  
+          }
           break;
-        case "corsDomainWhitelist":  
+        case "corsDomainWhitelist":
           as = {
             type: "array",
             title: setting
-          } 
+          }
           break;
         case "logLevel":
           as = {
@@ -1878,12 +1891,12 @@ function copyConfig(defines, schema, form) {
               "items": {
                 "type": "string"
               }
-            } 
-          break;       
+            }
+          break;
           case "ignoreContentSecurityPolicy":
           case "ignoreXOriginHeader":
           case "useHttps":
-          case "reloadAfterServerRestart":  
+          case "reloadAfterServerRestart":
             as = {
               type: "boolean",
               title: setting
@@ -1892,17 +1905,17 @@ function copyConfig(defines, schema, form) {
           case "basePath":
           case "tls":
           case "customCss":
-          case "foreignModulesDir":     
+          case "foreignModulesDir":
           case "hideConfigSecrets":
           case "httpHeaders":
           case "httpsCertificate":
           case "httpsPrivateKey":
-          case "defaultModulesDir":  
+          case "defaultModulesDir":
             as = {
               type: "string",
               title: setting
             }
-            break;  
+            break;
         default:
           if(debug)
             console.log("unknown base config variable ="+setting+" type="+t)
@@ -1915,7 +1928,7 @@ function copyConfig(defines, schema, form) {
           if(debug)
             console.log("setting electronswitches form to ",electron_switches_template.form[0])
           form[0].items[0].items.push(clone(electron_switches_template.form[0]))
-        } 
+        }
         else if(setting === "corsDomainWhitelist"){
           form[0].items[0].items.push({
             type: "array",
@@ -1990,7 +2003,7 @@ function copyConfig(defines, schema, form) {
         } else if(setting === "cors"){
           form[0].items[0].items.push({
             key: "config." + setting,
-            "htmlClass":"corsType", 
+            "htmlClass":"corsType",
             "onChange": "(evt,node)=>{let value=evt.target.value;var parentElement=$(evt.target).closest('fieldset'); let element=parentElement.find('.corsDomainList'); element.css('display',value=='allowWhitelist'?'block':'none')}"
           });
         } else {
@@ -2088,7 +2101,7 @@ function processModule(schema, form, value, module_defines, module_name) {
       classes: { type: "string", title: "classes", default: "" },
       header: { type: "string", title: "header", default: "" },
       hiddenOnStartup: { type: "boolean", title: "hiddenOnStartup", default: false },
-      configDeepMerge: { type: "boolean", title: "configDeepMerge", default: false },       
+      configDeepMerge: { type: "boolean", title: "configDeepMerge", default: false },
       order: { type: "string", title: "order", default: "*" },
       inconfig: { type: "string", title: "inconfig", default: "0" },
       index: { type: "integer" },
@@ -2305,7 +2318,7 @@ function processModule(schema, form, value, module_defines, module_name) {
   //  save the constructed form definition for the properties
   //
   writeJsonFormInfoFile(module_name, prefix, module_form_items, temp_value);
-    if(debug) 
+    if(debug)
       console.log("after write check, module values="+JSON.stringify(temp_value[module_name], null,2))
     temp_value[module_name] = process_config_values(temp_value[module_name])
 
@@ -2381,7 +2394,7 @@ function process_config_values1(module_name,values, index=-1){
   }
   let t_value=clone(handle_array?values[module_name][index]:values[module_name])
   let changed=false;
-  if(debug) 
+  if(debug)
     console.log("module values="+JSON.stringify(t_value,null,2));
   Object.keys(t_value.config).forEach(p => {
     if(typeof  t_value.config[p] === "string"){
@@ -2402,7 +2415,7 @@ function process_config_values1(module_name,values, index=-1){
          values[module_name][index]=t_value
        else
        values[module_name]=t_value
-    }	
+    }
   })
 }
 
@@ -3078,7 +3091,7 @@ function checkForPair(data,module_name,variable_name) {
   }
   catch{}
   if (Array.isArray(data)) {
-    if(debug) 
+    if(debug)
       console.log("pair detected array, length= "+data.length)
     // loop thru the elements
     if (data.length) {
@@ -3091,7 +3104,7 @@ function checkForPair(data,module_name,variable_name) {
         } // can't be a pair
         else {
           if(debug)
-            console.log("pair detected NOT object in array, can't be pair", data[i])          
+            console.log("pair detected NOT object in array, can't be pair", data[i])
           return false;
         }
       }
