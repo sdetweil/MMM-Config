@@ -336,7 +336,12 @@ try {
   module_positions= JSON.parse(mp.split('=')[1])
   module_positions.unshift('none')
 } catch(error){
-
+    let mp =
+    fs.readFileSync(
+      path.join(__dirname, "/positions.js"),
+      "utf8"
+    )
+    module_positions= JSON.parse(mp)
 }
 //
 //  find the color to be used for enabled/disabled and save for the onclick handler

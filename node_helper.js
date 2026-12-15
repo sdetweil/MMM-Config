@@ -50,6 +50,11 @@ try {
   module_positions= JSON.parse(mp.split('=')[1])
   module_positions.push("none")
 } catch(error){
+    if(globalThis.config.modulePositions){
+      module_positions=globalThis.config.modulePositions
+      module_positions.unshift("none")
+      fs.writeFileSync(path.join(__dirname, "/scripts/positions.js"), JSON.stringify(module_positions))
+    }
 }
 
 // get the default modules list from the MM core
