@@ -1,13 +1,23 @@
 {
-  "name": "MMM-Config",
+  "name": "mmm-config",
   "version": "1.0.0",
   "description": "Enable form based (in browser) configuration for MagicMirror",
+  "keywords": [
+    "configuration",
+    "settings",
+    "web interface",
+    "module installer"
+  ],
   "main": "MMM-Config.js",
+  "type": "commonjs",
   "scripts": {
     "postinstall": "node exec_script.js ./postinstall.sh:postinstall.cmd",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "repository": "https://github.com/sdetweil/MMM-Config",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sdetweil/MMM-Config.git"
+  },
   "author": "Sam Detweiler",
   "license": "MIT",
   "dependencies": {
