@@ -163,7 +163,6 @@ module.exports= async (data,sorttype, debug)=>{
 		}
 	}
 
-	delete old_hash
 	// sorted categories by name, alphabetical
 	let catlist =Object.keys(categories).sort((x,y)=>{
 		return x<y?-1:1
