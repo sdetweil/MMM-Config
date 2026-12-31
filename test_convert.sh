@@ -10,6 +10,13 @@ if [ ! -d $default_modules_location ]; then
 	default_modules_location='../modules/default'
 	default_name_offset=5
 fi
+sf=$(which stat)
+if [ `ls $sf -laF | grep busybox | wc -l` == 1 ]; then 
+   statparm='-c "%y"'
+else
+   statparm='--printf="%y"' 
+fi
+
 # get the config file name, or use the default
 config_name=${MM_CONFIG_FILE:-config/config.js}
 # if the config name is JUST the name (no folder)
@@ -27,9 +34,10 @@ if [ $(uname -s) == 'Darwin' ]; then
 	config_lastchange=$(GetFileInfo -m $d/../../$config_name | tr / - | awk '{print $1  " "  $2}')
 else # not mac
 	d=$(dirname "$(realpath $0)")
-	mod_lastchange=$(stat --printf="%y %n\n" $d/../../$modules_location | awk -F. '{print $1}')
-	config_lastchange=$(stat --printf="%y %n\n" $d/../../$config_name | awk -F. '{print $1}')
+	mod_lastchange=$(stat $starparm $d/../../$modules_location | awk -F. '{print $1}')
+	config_lastchange=$(stat $statparm $d/../../$config_name | awk -F. '{print $1}')
 fi
+
 touch $d/$config_lastchange_file
 config_lastsaved=$(cat $d/$config_lastchange_file)
 touch $d/$modules_lastchange_file
