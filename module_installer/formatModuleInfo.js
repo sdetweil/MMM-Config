@@ -11,11 +11,11 @@ let sort_type="date"
 
 module.exports= async (data,sorttype, debug)=>{
 
-	sort_type = sorttype	
-	
+	sort_type = sorttype
+
 	//  force debug false
 	//debug = true;
-	
+
 	let temp=__dirname.split(path.sep).slice(0,-2)
 	///home/sam/MagicMirror/modules/MMM-Config/module_installer
 	/// C:\Users\sdetw\MagicMirror\modules\MMM-Config\module_installer
@@ -36,27 +36,27 @@ module.exports= async (data,sorttype, debug)=>{
 	}
 	let old_hash = {}
 	try {
-		// try to load the old hash if any	
+		// try to load the old hash if any
 		old_hash = require(__dirname+"/../module_url_hash.json")
 	} catch (e) { }
-	
-//  create the new hash, this will support deletes and adds	
-	let hash = {}		
-	// get the module data from 3rd party list has current module list 
+
+//  create the new hash, this will support deletes and adds
+	let hash = {}
+	// get the module data from 3rd party list has current module list
 	// some may have been deleted and added
 	let moduleList=data // = JSON.parse(data)
-	
+
 	if(debug){
 		if(Array.isArray(moduleList))
 			console.log("have array of module info")
 	}
-		
+
 	Object.keys(default_hash).forEach(k => {
-		hash[k]=default_hash[k]	
-	})	
+		hash[k]=default_hash[k]
+	})
 
 	let promise_list = []
-	
+
 	// loop thru the module entries to make data for category ordered structure
 	const max_promises = 5
 	const numb_module_entries = moduleList.length-1
@@ -74,10 +74,10 @@ module.exports= async (data,sorttype, debug)=>{
 		// only selected fields, keep json file as small as practical
 		let newm = Object.fromEntries(Object.entries(module).filter(([key]) => ["name","url", "description","lastCommit","category" ].includes(key)))
 		//console.log("module=",module, "new module entry=", newm)
-		categories[module.category].push(newm) 	
+		categories[module.category].push(newm)
 		module=newm
 		if (debug)
-			console.log("checking installed for module=" + module.name + " at path=" + MM_modules_Path + '/' + module.name)		
+			console.log("checking installed for module=" + module.name + " at path=" + MM_modules_Path + '/' + module.name)
 		try {
 			// check
 			let fn = MM_modules_Path + path.sep + module.name
@@ -92,7 +92,7 @@ module.exports= async (data,sorttype, debug)=>{
 			module['previously_installed'] = false
 			if (debug)
 				console.log("module=" + module.name + " not installed")
-		}		
+		}
 
 		if (index <= numb_module_entries) {
 			// is the module is NOT in the old hash
@@ -114,7 +114,7 @@ module.exports= async (data,sorttype, debug)=>{
 				// already has the report url from 3rd party data
 				// if it has a readme_url add it to the installer module entry
 				if (hash[module.name].readme_url)
-					module['readme_url'] = hash[module.name].readme_url			
+					module['readme_url'] = hash[module.name].readme_url
 				else
 					module['readme_url'] = null
 			}
@@ -134,7 +134,7 @@ module.exports= async (data,sorttype, debug)=>{
 					console.log("back from awaiting")
 				results.forEach(result => {
 					if (result.status === "fulfilled") {
-						let info = result.value	
+						let info = result.value
 						if(debug)
 							console.log("setting readme_url for module " + info.name + " url=" + info.moduleinfo.readme_url+ " category="+info.category)
 						// if there is a radme_url provided
@@ -163,7 +163,6 @@ module.exports= async (data,sorttype, debug)=>{
 		}
 	}
 
-	delete old_hash
 	// sorted categories by name, alphabetical
 	let catlist =Object.keys(categories).sort((x,y)=>{
 		return x<y?-1:1
