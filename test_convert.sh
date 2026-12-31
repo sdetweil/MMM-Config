@@ -14,7 +14,7 @@ sf=$(which stat)
 if [ `ls $sf -laF | grep busybox | wc -l` == 1 ]; then 
    statparm='-c "%y"'
 else
-   statparm='--printf="%y"' 
+   statparm=--printf="%y\n" 
 fi
 
 # get the config file name, or use the default
@@ -34,8 +34,8 @@ if [ $(uname -s) == 'Darwin' ]; then
 	config_lastchange=$(GetFileInfo -m $d/../../$config_name | tr / - | awk '{print $1  " "  $2}')
 else # not mac
 	d=$(dirname "$(realpath $0)")
-	mod_lastchange=$(stat $starparm $d/../../$modules_location | awk -F. '{print $1}')
-	config_lastchange=$(stat $statparm $d/../../$config_name | awk -F. '{print $1}')
+	mod_lastchange=$(stat $statparm $d/../../$modules_location | awk -F. '{print $1}'| tr -d \")
+	config_lastchange=$(stat $statparm $d/../../$config_name | awk -F. '{print $1}'| tr -d \")
 fi
 
 touch $d/$config_lastchange_file
