@@ -333,8 +333,7 @@ try {
     path.join(__dirname, "/../../../js/positions.js"),
     "utf8"
   )
-  module_positions= JSON.parse(mp.split('=')[1])
-  module_positions.unshift('none')
+  module_positions = ["none", ...JSON.parse(mp.split("=")[1])]
 } catch(error){
     let mp =
     fs.readFileSync(

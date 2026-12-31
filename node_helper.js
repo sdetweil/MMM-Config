@@ -47,12 +47,10 @@ try {
     path.join(__dirname, "/../../js/positions.js"),
     "utf8"
   )
-  module_positions= JSON.parse(mp.split('=')[1])
-  module_positions.push("none")
+  module_positions = ["none", ...JSON.parse(mp.split("=")[1])]
 } catch(error){
-    if(globalThis.config.modulePositions){
-      module_positions=globalThis.config.modulePositions
-      module_positions.unshift("none")
+    if(Array.isArray(globalThis.config?.modulePositions)){
+      module_positions = ["none", ...globalThis.config.modulePositions]
       fs.writeFileSync(path.join(__dirname, "/scripts/positions.js"), JSON.stringify(module_positions))
     }
 }
