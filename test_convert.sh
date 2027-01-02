@@ -109,21 +109,49 @@ if [ "$mod_lastsaved". != "$mod_lastchange". -o $schema_file_exists -eq 0 ]; the
 				nm=$(echo "$nm"| awk -F/ '{ print $2}')
 			fi
 		fi
+		# find includes the modules directory itself; nested scanning would
+		# otherwise treat every installed module as a child of ".."
+		if [ -z "$nm" ] || [ "$nm" = "." ] || [ "$nm" = ".." ] || [ "$module" = ".." ] || [ "$module" = "." ] || [ "$module" = "$default_modules_location" ]; then
+			continue
+		fi
 		# echo "// processing for module "
 
 		#echo looking for "$nm.js"
-		if [ -e "$module/$nm".js ]; then
+		if [ -n "$nm" ] && [ -e "$module/$nm".js ]; then
 		  # make sure this is a module file and not some other file with the same name
 		  if [ $(grep "Module.register" "$module/$nm".js | wc -l) -gt 0 ]; then 			if [ -e "$module/src/frontend/Frontend.ts" ]; then
-				node $d/scripts/dumpdefaults.js "$module/src/frontend/Frontend.ts" $nm >>$defaults_file
+				node $d/scripts/dumpdefaults.js "$module/src/frontend/Frontend.ts" "$nm" >>$defaults_file
 			else
-				node $d/scripts/dumpdefaults.js "$module/$nm.js" >>$defaults_file
+				node $d/scripts/dumpdefaults.js "$module/$nm.js" "$nm" >>$defaults_file
 			fi
 			ls $module/MMM-Config_extension.* 2>/dev/null >>extension_list
 		  fi
 		else
 			#echo "// file "$nm.js" does NOT exist"
 			:
+		fi
+
+		# nested MagicMirror modules live in Parent/Child/Child.js and are
+		# configured as module: "Parent/Child"
+		if [ -n "$nm" ] && [ -d "$module" ]; then
+			for childpath in "$module"/*/; do
+				[ -d "$childpath" ] || continue
+				child=$(basename "$childpath")
+				case "$child" in
+					node_modules|.git|.*) continue ;;
+				esac
+				if [ -e "$childpath/$child.js" ]; then
+					if [ $(grep "Module.register" "$childpath/$child.js" | wc -l) -gt 0 ]; then
+						nested_name="$nm/$child"
+						if [ -e "$childpath/src/frontend/Frontend.ts" ]; then
+							node $d/scripts/dumpdefaults.js "$childpath/src/frontend/Frontend.ts" "$nested_name" >>$defaults_file
+						else
+							node $d/scripts/dumpdefaults.js "$childpath/$child.js" "$nested_name" >>$defaults_file
+						fi
+						ls "$childpath"/MMM-Config_extension.* 2>/dev/null >>extension_list
+					fi
+				fi
+			done
 		fi
 
 

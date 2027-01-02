@@ -75,6 +75,8 @@ catch {
   }
 }
 const module_jsonform_converter = "_converter.js"
+const module_jsonform_info_name = "schema.json"
+const module_define_name_special_char = "ς"
 
 const our_name = __dirname.split(path.sep).slice(-1)[0]  // slice returns an array
     // /home/sam/MagicMirror.old/modules/MMM-Config/node_helper.js
@@ -949,21 +951,35 @@ module.exports = NodeHelper.create({
     datasource[left] = self.clone(value, self);
     return datasource[left];
   },
+  moduleDefineKey: function(module_name) {
+    return module_name
+      .replace(/_/g, module_define_name_special_char)
+      .replace(/-/g, "_") + "_defaults";
+  },
+  bundledModuleFileName: function(module_name, suffix) {
+    return String(module_name).replace(/\//g, "__") + suffix;
+  },
   check_for_module_file: function(module_name,type) {
     // get the name of the module schema file
     // check in the module folder
     let fn
     let isDefault = defaultModules.includes(module_name);
     if(type === 'schema'){
-      fn = isDefault
-        ? path.join(
-            __dirname,
-            default_path,
-            our_name +
-            "."+
-            module_jsonform_info_name.slice(1)
-          )
-        : path.join(__dirname, "..", module_name+"."+module_jsonform_info_name.slice(1));
+      if (module_name.includes("/")) {
+        fn = isDefault
+          ? path.join(__dirname, default_path, module_name, our_name + "." + module_jsonform_info_name)
+          : path.join(__dirname, "..", module_name, our_name + "." + module_jsonform_info_name);
+      } else {
+        fn = isDefault
+          ? path.join(
+              __dirname,
+              default_path,
+              our_name +
+              "."+
+              module_jsonform_info_name.slice(1)
+            )
+          : path.join(__dirname, "..", module_name+"."+module_jsonform_info_name.slice(1));
+      }
       if(static_debug)
         console.log("1 checking for module ="+module_name+" in "+fn);
       // if the module doesn't supply a schema file
@@ -972,7 +988,7 @@ module.exports = NodeHelper.create({
           __dirname,
           "schemas",
           //"../../MagicMirror/modules",
-          module_name + "." + module_jsonform_info_name.slice(1)
+          this.bundledModuleFileName(module_name, "." + module_jsonform_info_name)
         );
         // check to see if we have one
         if (!fs.existsSync(fn)) {
@@ -998,7 +1014,7 @@ module.exports = NodeHelper.create({
         __dirname,
         "schemas",
         //"../../MagicMirror/modules",
-        module_name+module_jsonform_converter
+        this.bundledModuleFileName(module_name, module_jsonform_converter)
       );
       if(static_debug)
         console.log("2 checking for module ="+module_name+" in "+fn);
@@ -1407,11 +1423,11 @@ module.exports = NodeHelper.create({
           }
 
           // don't crash if module not installed
-          if(cfg.defined_config[module_name.replace(/-/g, "_") + "_defaults"]){
+          if(cfg.defined_config[self.moduleDefineKey(module_name)]){
             merged_module = self.mergeModule(
               module_in_config,
               module_form_data,
-              cfg.defined_config[module_name.replace(/-/g, "_") + "_defaults"]
+              cfg.defined_config[self.moduleDefineKey(module_name)]
             );
           }
           else {

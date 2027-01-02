@@ -10,4 +10,4 @@ if [ "$3." != "." ]; then
 fi
 
 fn=$(ls -t defaults*.js | head -1)
-node  scripts/buildschema4.js ../$fn saveform $1 $2 >$output
+node  scripts/buildschema4.js ../$fn saveform "$1" "$2" >$output

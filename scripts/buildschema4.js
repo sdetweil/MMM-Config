@@ -49,6 +49,21 @@ const module_jsonform_info_name = "schema.json";
 const module_jsonform_converter = "_converter.js"
 const our_name = __dirname.split(path.sep).slice(-2,-1)[0]
 var schema = {};
+function cssModuleClass(module_name) {
+  return String(module_name).replace(/\//g, "_");
+}
+function safeReaddir(dir) {
+  try {
+    if (!dir || !fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir);
+  } catch (e) {
+    return [];
+  }
+}
+function bundledSchemaName(module_name, suffix) {
+  // keep nested Parent/Child schemas unique and filesystem-safe
+  return String(module_name).replace(/\//g, "__") + suffix;
+}
 const openUrlForm_template=[{type:"button",
                             title:"Open module readme",
                             htmlClass:"repo_button",
@@ -489,7 +504,7 @@ Object.keys(defines.defined_config).forEach((module_definition) => {
         if(!item.htmlClass){
           item.htmlClass="moduleConfig"
           let x = clone(openUrlForm_template)
-          let fnlist =fs.readdirSync(__dirname+"/../../"+module_name).filter(fn => fn.toLowerCase().includes('readme.'));
+          let fnlist =safeReaddir(__dirname+"/../../"+module_name).filter(fn => fn.toLowerCase().includes('readme.'));
           x[1].title = `http://localhost:xxxx/modules/${module_name}/${fnlist[0]}`
           jsonform_info.form[i].items.splice(0,0,...x)
           if(debug)
@@ -553,7 +568,7 @@ Object.keys(defines.defined_config).forEach((module_definition) => {
         console.log("post processed config for module = "+module_name+"="+JSON.stringify(temp_value[module_name],null,2))
       let mform = clone(module_form_template);
       mform.title = module_name;
-      mform.htmlClass += module_name
+      mform.htmlClass += cssModuleClass(module_name)
 
       parents_parent = "parent=parent.parent().closest('fieldset')";
       // if this is the disabled element in the form
@@ -610,7 +625,7 @@ Object.keys(defines.defined_config).forEach((module_definition) => {
       schema[module_name] = clone(jsonform_info.schema[module_name]);
       let mform = clone(module_form_template);
       mform.title = module_name;
-      mform.htmlClass= module_name
+      mform.htmlClass= cssModuleClass(module_name)
       parents_parent = "";
       // if this is the disabled element in the form
       if (jsonform_info.form[0].key === module_name + "." + "disabled") {
@@ -1273,16 +1288,16 @@ Object.keys(value).forEach((mv) => {
     if (mheader) {
       mheader.htmlClass =
         disabled === value[mv].length
-          ? "module_disabled" + extra +" m_" + mv
-          : "module_enabled" + extra + " m_" + mv;
+          ? "module_disabled" + extra +" m_" + cssModuleClass(mv)
+          : "module_enabled" + extra + " m_" + cssModuleClass(mv);
     }
   } else {
     form[0].items[1].items.forEach((m) => {
       if (m.title === mv) {
         m.htmlClass =
           value[mv].disabled !== undefined && value[mv].disabled === true
-            ? "module_disabled" + extra +" m_" + mv
-            : "module_enabled" + extra + " m_" + mv;
+            ? "module_disabled" + extra +" m_" + cssModuleClass(mv)
+            : "module_enabled" + extra + " m_" + cssModuleClass(mv);
       }
     });
   }
@@ -1392,7 +1407,7 @@ function check_for_module_file(module_name,type) {
         console.log("file path="+schemapath);
       }
       // get the file list in the module folder, filter for our files
-      let fnlist =fs.readdirSync(schemapath).filter(fn => fn.endsWith(module_jsonform_info_name));
+      let fnlist =safeReaddir(schemapath).filter(fn => fn.endsWith(module_jsonform_info_name));
       if(debug){
         console.log("read dir results = "+JSON.stringify(fnlist))
       }
@@ -1412,7 +1427,7 @@ function check_for_module_file(module_name,type) {
         __dirname,
         "../schemas",
         //"../../MagicMirror/modules",
-        module_name +'.'+ module_jsonform_info_name
+        bundledSchemaName(module_name, '.'+ module_jsonform_info_name)
       );
       if(debug)
         console.log("looking for "+our_name+ "/schemas schema file="+fn)
@@ -1437,7 +1452,7 @@ function check_for_module_file(module_name,type) {
         __dirname,
         "../schemas",
         //"../../MagicMirror/modules",
-        module_name +module_jsonform_converter)
+        bundledSchemaName(module_name, module_jsonform_converter))
       // check to see if we have one
       if (!fs.existsSync(fn)) {
         fn = null;
@@ -2208,7 +2223,7 @@ function processModule(schema, form, value, module_defines, module_name) {
   } else {
       if(debug)
         console.log("not in url_hash, but has readme")
-      const filenames = fs.readdirSync(__dirname+"/../../"+module_name);
+      const filenames = safeReaddir(__dirname+"/../../"+module_name);
       const rmfn= filenames.filter(n=> n.toLowerCase().startsWith("readme."))
       buttons[1].title = "http://localhost:xxxx/modules/" + module_name + "/" + rmfn
       module_form_items.push({ type: "fieldset", title: "config", htmlClass:"moduleConfig", items: buttons }); // was section
@@ -2309,7 +2324,7 @@ function processModule(schema, form, value, module_defines, module_name) {
 
   mform = clone(module_form_template);
   mform.title = module_name;
-  mform.htmlClass= module_name
+  mform.htmlClass= cssModuleClass(module_name)
 
   if (debug)
     console.log(

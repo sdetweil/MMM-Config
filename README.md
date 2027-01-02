@@ -10,6 +10,8 @@ Enable form based (in browser) configuration for MagicMirror.
 
 A dynamically built form, based on modules installed (git cloned at least) into the modules folder and the contents of the config.js.
 
+Nested MagicMirror packages are listed with the same `Parent/Child` name used in `config.js`. For example, WallberryTheme companion modules appear as `WallberryTheme/WB-clock` and `WallberryTheme/WB-weather`. Each nested module has its own form section, defaults, and `config.js` entry.
+
 and a module installer is provided as well , see [Module Installer](#minstaller) below
 
 ## Installation

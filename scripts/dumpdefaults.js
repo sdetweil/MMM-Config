@@ -20,10 +20,21 @@ if (debug) console.log("there are " + filelines.length + " lines");
 
 
 let modulename = path.parse(process.argv[2]).name
-if(modulename.startsWith("Frontend")){   // built fron typescript
-  if(process.argv.length > 3 && process.argv[3] !== "debug"){ // if the actual module name was specified
-    modulename = process.argv[3]  // use the passed in Module name
+if(process.argv.length > 3 && process.argv[3] !== "debug"){ // if the actual module name was specified
+  modulename = process.argv[3]  // use the passed in Module name, including Parent/Child
+}
+
+function encodeModuleDefineName(name) {
+  return name.replace(/_/g, module_define_name_special_char).replace(/-/g, "_");
+}
+
+function formatDefaultsKey(name) {
+  const encoded = encodeModuleDefineName(name) + "_defaults";
+  // slash and space are not valid in unquoted JS identifiers
+  if (name.includes(" ") || name.includes("/") || encoded.includes("/")) {
+    return '"' + encoded + '"';
   }
+  return encoded;
 }
 
 let defines = process_main(filelines, modulename);
@@ -34,7 +45,7 @@ if (debug) console.log("defines=" + JSON.stringify(defines, " ", 2));
 if(defines.length==0){
   dummy.forEach((l,i)=>{
     if(i==0){
-      defines.push(process.argv[2].split('/').splice(-1)[0].split('.')[0].replace(/-/g,"_")+l)
+      defines.push(formatDefaultsKey(modulename) + ": {")
     }
     else {
       defines.push(l)
@@ -273,16 +284,16 @@ function process_main(lines, name) {
       if (line.startsWith("{")) line = line.slice(1);
       // make it specific to the module
       line =
-        name.replace(/_/g, module_define_name_special_char).replace(/-/g, "_") +
+        encodeModuleDefineName(name) +
         "_" +
         line.trim();
       if (debug) console.log("start line=" + line);
-      if (name.includes(" ")) {
-        line = line.replace(
-          name + "_" + start_string,
-          '"' + name + "_defaults" + '":'
-        );
-        if (debug) console.log("name includes spaces, start line=" + line);
+      if (name.includes(" ") || name.includes("/")) {
+        const colon = line.indexOf(":");
+        if (colon > -1) {
+          line = formatDefaultsKey(name) + ":" + line.slice(colon + 1);
+        }
+        if (debug) console.log("quoted module defaults key, start line=" + line);
       }
       defaultsline=line.split(':')[0]
       started = true;

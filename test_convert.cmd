@@ -249,10 +249,32 @@ Setlocal EnableDelayedExpansion
 				IF EXIST "!mf!\!m!\src\frontend\Frontend.ts" (
 					node %d%scripts\dumpdefaults.js "!mf!\!m!\src\frontend\Frontend.ts" !m! >>%2
 				) ELSE (
-					node %d%scripts\dumpdefaults.js "!mf!\!m!\!m!.js" >>%2
+					node %d%scripts\dumpdefaults.js "!mf!\!m!\!m!.js" !m! >>%2
 				)
 				rem check for any extensions
 				dir /b "!mf!\!m!\MMM-Config_extension.*" 2>nul >>"extension_list"
+			)
+		)
+		rem nested MagicMirror modules live in Parent\Child\Child.js
+		rem and are configured as module: "Parent/Child"
+		if exist "!mf!\!m!\" (
+			for /d %%C in ("!mf!\!m!\*") do (
+				set child=%%~nxC
+				if /I not "!child!"=="node_modules" if /I not "!child!"==".git" (
+					if exist "!mf!\!m!\!child!\!child!.js" (
+						findstr /c:"Module.register(" "!mf!\!m!\!child!\!child!.js" >sts
+						for %%I in (sts) do (set cfs=%%~zI)
+						del sts
+						if !cfs! NEQ 0 (
+							if exist "!mf!\!m!\!child!\src\frontend\Frontend.ts" (
+								node %d%scripts\dumpdefaults.js "!mf!\!m!\!child!\src\frontend\Frontend.ts" !m!/!child! >>%2
+							) else (
+								node %d%scripts\dumpdefaults.js "!mf!\!m!\!child!\!child!.js" !m!/!child! >>%2
+							)
+							dir /b "!mf!\!m!\!child!\MMM-Config_extension.*" 2>nul >>"extension_list"
+						)
+					)
+				)
 			)
 		)
     rem :eof
